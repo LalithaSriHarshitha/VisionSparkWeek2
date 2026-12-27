@@ -1,0 +1,100 @@
+======================================================================
+1. DATA
+======================================================================
+day      hours   marks
+Mon        2.0      58
+Tue        3.5      72
+Wed        0.5      40
+Thu        4.5      84
+Fri        2.0      60
+Sat        3.0      66
+Sun        5.0      90
+Mon2       1.5      50
+
+======================================================================
+2. CALCULATION STEPS (study hours)
+======================================================================
+Mean     = sum / n = (2.0 + 3.5 + 0.5 + 4.5 + 2.0 + 3.0 + 5.0 + 1.5) / 8
+         = 22.0 / 8 = 2.7500
+Median   : sorted = [0.5, 1.5, 2.0, 2.0, 3.0, 3.5, 4.5, 5.0]
+           n = 8 is even -> average of 4th and 5th = (2.0 + 3.0) / 2 = 2.5000
+Deviations (x - mean): -0.7500, +0.7500, -2.2500, +1.7500, -0.7500, +0.2500, +2.2500, -1.2500
+Squared deviations   : 0.5625, 0.5625, 5.0625, 3.0625, 0.5625, 0.0625, 5.0625, 1.5625
+Sum of squares SS    = 16.5000
+Population variance  = SS / n     = 16.5000 / 8 = 2.0625
+Sample variance      = SS / (n-1) = 16.5000 / 7 = 2.3571
+Population std       = sqrt(2.0625) = 1.4361
+Sample std           = sqrt(2.3571) = 1.5353
+
+======================================================================
+3. DOT PRODUCT, COVARIANCE, CORRELATION (hours vs marks)
+======================================================================
+Dot product = 2.0*58 + 3.5*72 + 0.5*40 + 4.5*84 + 2.0*60 + 3.0*66 + 5.0*90 + 1.5*50
+            = 1609.0000
+Mean marks  = 65.0000
+(x - mx)(y - my): 5.2500, 5.2500, 56.2500, 33.2500, 3.7500, 0.2500, 56.2500, 18.7500
+Sample covariance = 179.0000 / 7 = 25.5714
+Pearson r = cov / (sd_x * sd_y) = 25.5714 / (1.5353 * 16.7332) = 0.9954
+
+Cross-check with NumPy:
+  mean             mine=    2.7500  numpy=    2.7500  OK
+  median           mine=    2.5000  numpy=    2.5000  OK
+  pop variance     mine=    2.0625  numpy=    2.0625  OK
+  sample variance  mine=    2.3571  numpy=    2.3571  OK
+  sample std       mine=    1.5353  numpy=    1.5353  OK
+  dot product      mine= 1609.0000  numpy= 1609.0000  OK
+  covariance       mine=   25.5714  numpy=   25.5714  OK
+  correlation      mine=    0.9954  numpy=    0.9954  OK
+  -> all values match NumPy
+
+======================================================================
+4. OUTLIER TEST (Sun: 5.0 -> 25.0 hours)
+======================================================================
+statistic               original   with outlier      change
+mean                      2.7500         5.2500     +2.5000
+median                    2.5000         2.5000     +0.0000
+pop variance              2.0625        57.0625    +55.0000
+sample variance           2.3571        65.2143    +62.8571
+sample std                1.5353         8.0755     +6.5402
+correlation               0.9954         0.7178     -0.2775
+
+======================================================================
+5. CONSTANT VECTOR TEST [5, 5, 5, 5, 5, 5, 5, 5]
+======================================================================
+mean = 5.0000, median = 5.0000, pop variance = 0.0000, sample std = 0.0000
+correlation(constant, marks) = undefined (std of constant vector is 0 -> division by zero avoided, returned None)
+NumPy np.corrcoef on the same input returns: nan  (nan, with a RuntimeWarning if not silenced)
+
+======================================================================
+6. GRADIENT DESCENT  (model: marks = w*hours + b, loss = MSE, start w=b=0)
+======================================================================
+
+lr = 0.01
+  iteration   1: loss = 4470
+  iteration   2: loss = 2869.14
+  iteration   3: loss = 1865.81
+  iteration   5: loss = 842.245
+  iteration  10: loss = 239.664
+  iteration  20: loss = 163.439
+  iteration  50: loss = 128.858
+  iteration 100: loss = 87.4304
+  iteration 200: loss = 40.8101
+  final w = 14.7422, b = 21.8187, final loss = 40.8101
+
+lr = 0.1
+  iteration   1: loss = 4470
+  iteration   2: loss = 5218.32
+  iteration   3: loss = 6103.68
+  iteration   5: loss = 8386.35
+  iteration  10: loss = 18819
+  iteration  20: loss = 96552.3
+  iteration  50: loss = 1.32106e+07
+  iteration 100: loss = 4.80289e+10
+  iteration 200: loss = 6.34845e+17
+  final w = -2.57112e+08, b = -7.50018e+07, final loss = 6.34845e+17
+
+Closed-form least-squares fit: w = 10.8485, b = 35.1667, minimum loss = 2.2652
+Largest curvature of the loss (Hessian eigenvalue) = 20.8544
+GD is only stable when lr < 2 / 20.8544 = 0.0959
+
+Saved plot: output/loss_vs_iteration.png
